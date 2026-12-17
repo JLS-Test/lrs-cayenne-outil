@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon profil IA en 10 cases à cocher</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#eef1f1);--mut:light-dark(#5a5f66,#a9b3b5);--teal:light-dark(#0b5d63,#5cc3c9);--acc:light-dark(#b5123e,#f0849f);--line:light-dark(#dfe3e4,#26363a);--soft:light-dark(#f3f7f7,#142023)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 120px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.kick{font-size:13px;font-weight:700;color:var(--acc);margin:0 0 10px}
+h1{font-size:clamp(30px,5vw,44px)}
+.lead{color:var(--mut);margin:12px 0 18px;max-width:62ch}
+.rule{border-left:4px solid var(--acc);background:var(--soft);padding:12px 16px;border-radius:6px;font-size:15px}
+form{margin-top:28px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:18px 18px 12px;margin:0 0 16px}
+legend{font-weight:700;padding:0 6px;font-size:17px}
+legend small{font-weight:400;color:var(--mut);font-size:13px;margin-left:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin-top:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;min-height:44px;font-size:15px;line-height:1.35}
+.opts label:hover{border-color:var(--teal)}
+.opts input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--teal)}
+.opts label:has(input:checked){border-color:var(--teal);background:var(--soft);font-weight:600}
+.prio{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--mut)}
+select{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;max-width:100%}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.other{width:100%;margin-top:8px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:2}
+button{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 22px;border-radius:10px;border:0;cursor:pointer}
+.go{background:var(--teal);color:#fff}
+.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.count{font-size:14px;color:var(--mut)}
+#out{display:none;margin-top:28px;border:2px solid var(--teal);border-radius:14px;padding:20px}
+#out h2{font-size:26px;margin-bottom:6px}
+#out .meta{color:var(--mut);font-size:14px;margin:0 0 12px}
+#txt{width:100%;min-height:260px;font:15px/1.5 system-ui,sans-serif;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ok{color:var(--teal);font-weight:700}
+.warn{color:var(--acc);font-weight:600}
+.where{margin-top:18px;font-size:15px}
+.where h3{font-size:16px;margin:0 0 6px}
+.where ul{margin:0;padding-left:20px}
+footer{margin-top:36px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="kick">La Relève Santé · Manager avec l'IA générative</p>
+<h1>Mon profil IA en 10 cases à cocher</h1>
+<p class="lead">Cochez ce qui vous ressemble, choisissez au besoin votre priorité, puis cliquez sur « Générer ». Vous obtenez un texte prêt à coller dans les paramètres de personnalisation de Copilot, ChatGPT, Claude, Gemini ou Le Chat. Rien n'est envoyé à une IA pendant que vous cochez.</p>
+<p class="rule"><strong>Règle des données :</strong> vous décrivez vos préférences de travail, rien d'autre. Aucun nom, aucune donnée de patient, d'agent ou de collègue.</p>
+<form id="f" novalidate>
+<div id="qs"></div>
+<div class="bar">
+<button type="submit" class="go">Générer mon texte</button>
+<button type="button" class="ghost" id="reset">Tout effacer</button>
+<span class="count" id="count">0 case cochée</span>
+</div>
+</form>
+<section id="out" aria-live="polite">
+<h2>Mes instructions de personnalisation</h2>
+<p class="meta" id="meta"></p>
+<textarea id="txt" aria-label="Texte de personnalisation, modifiable"></textarea>
+<div class="row"><button type="button" class="go" id="copy">Copier le texte</button><span id="msg"></span></div>
+<div class="where">
+<h3>Où le coller</h3>
+<ul>
+<li><strong>Copilot</strong> : Paramètres, puis Personnalisation (ou Mémoire), selon votre version.</li>
+<li><strong>ChatGPT</strong> : Paramètres, puis Personnalisation, « Instructions personnalisées ».</li>
+<li><strong>Claude</strong> : Paramètres, puis Profil, « Préférences ».</li>
+<li><strong>Gemini</strong> : Paramètres, puis « Infos enregistrées » ou « Instructions pour Gemini ».</li>
+<li><strong>Le Chat (Mistral)</strong> : Paramètres, puis Personnalisation, « Instructions ».</li>
+</ul>
+<p class="count">Les menus changent souvent : si vous ne trouvez pas, demandez à votre outil « Où puis-je enregistrer des instructions personnalisées ? ». Testez ensuite dans une nouvelle conversation.</p>
+</div>
+</section>
+<footer>Document pédagogique · Atelier « Personnaliser son assistant » · Jean-Luc Stanislas, Consultant-formateur, expert en intelligence artificielle générative, 12/2026 · La Relève Santé</footer>
+</div>
+<script>
+{
+const Q=[
+ {id:"fonction",t:"Ma fonction",multi:true,o:["cadre de santé d'unité","cadre supérieur de santé ou cadre de pôle","cadre en mission transversale (qualité, projets, parcours)","cadre médico-technique ou administratif"]},
+ {id:"usages",t:"J'utilise l'IA pour",multi:true,prio:true,o:["rédiger des comptes rendus, des notes et des courriels","résumer des documents","structurer mes idées et préparer une réunion","comprendre un sujet que je connais mal","préparer des supports (diaporama, affiche)","analyser des chiffres et des tableaux"]},
+ {id:"style",t:"Je préfère des réponses",multi:true,o:["directes, qui vont à l'essentiel","organisées en étapes","avec plusieurs options et leurs limites","avec des exemples concrets du terrain"]},
+ {id:"detail",t:"Niveau de détail",multi:true,o:["très court (5 lignes)","moyen (une demi-page)","détaillé si le sujet le demande","court d'abord, le détail sur demande"]},
+ {id:"ton",t:"Ton",multi:true,o:["professionnel","simple et clair","bienveillant","direct, sans détour","vouvoiement"]},
+ {id:"niveau",t:"Ma maîtrise de l'IA",multi:false,o:["je débute","j'utilise de temps en temps","j'utilise chaque semaine","j'utilise presque tous les jours"]},
+ {id:"formats",t:"Formats utiles",multi:true,o:["listes à puces","tableaux","titres et étapes numérotées","modèle prêt à copier (courriel, note)","plan en 3 à 5 parties"]},
+ {id:"sources",t:"Sources",multi:true,o:["citer des sources officielles (HAS, ANAP, CNIL, textes)","donner un lien que je peux ouvrir","signaler ce qui n'est pas vérifié","ne jamais inventer de référence"]},
+ {id:"eviter",t:"À éviter",multi:true,o:["les réponses trop longues","le jargon","les flatteries et les compliments","les affirmations sans source","décider à ma place","inventer des noms, des dates ou des chiffres"]},
+ {id:"attente",t:"J'attends d'abord de mon assistant",multi:true,prio:true,o:["gagner du temps","améliorer la qualité de mes écrits","m'aider à réfléchir","apprendre en continu","m'alerter sur les erreurs et les risques"]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById('qs').innerHTML=Q.map((q,i)=>`
+<fieldset id="fs-${q.id}"><legend>${i+1}. ${esc(q.t)}<small>${q.multi?"plusieurs réponses possibles":"une seule réponse"}</small></legend>
+<div class="opts">${q.o.map((o,k)=>`<label><input type="${q.multi?"checkbox":"radio"}" name="${q.id}" value="${k}"><span>${esc(o)}</span></label>`).join('')}</div>
+${q.id==="fonction"?`<input class="other" id="fonction-autre" placeholder="Autre fonction (facultatif, sans nom ni service identifiant)">`:""}
+${q.prio?`<div class="prio"><label for="p-${q.id}">Ma priorité :</label><select id="p-${q.id}"><option value="">aucune en particulier</option>${q.o.map((o,k)=>`<option value="${k}">${esc(o)}</option>`).join('')}</select></div>`:""}
+</fieldset>`).join('');
+const f=document.getElementById('f');
+const picked=id=>[...f.querySelectorAll(`input[name="${id}"]:checked`)].map(x=>Q.find(q=>q.id===id).o[+x.value]);
+const prio=id=>{const s=document.getElementById('p-'+id);return s&&s.value!==""?Q.find(q=>q.id===id).o[+s.value]:""};
+const list=a=>a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" et "+a[a.length-1];
+const order=(arr,p)=>p?[p,...arr.filter(x=>x!==p)]:arr;
+const upd=()=>{const n=f.querySelectorAll('input:checked').length;document.getElementById('count').textContent=n+(n>1?" cases cochées":" case cochée")};
+f.addEventListener('change',e=>{
+ if(e.target.tagName==="SELECT"&&e.target.value!==""){const id=e.target.id.slice(2);const box=f.querySelector(`input[name="${id}"][value="${e.target.value}"]`);if(box)box.checked=true}
+ upd()});
+function build(){
+ const L=[];
+ let fn=picked('fonction');const other=document.getElementById('fonction-autre').value.trim();if(other)fn=[...fn,other];
+ if(fn.length)L.push(`Je suis ${list(fn)} dans un établissement de santé.`);
+ const u=order(picked('usages'),prio('usages'));
+ if(u.length)L.push(`J'utilise l'IA ${prio('usages')?"d'abord pour ":"pour "}${list(u)}.`);
+ const lv=picked('niveau');if(lv.length)L.push(`Ma maîtrise de l'IA : ${lv[0]}.`);
+ const st=picked('style');if(st.length)L.push(`Quand vous me répondez, faites des réponses ${list(st)}.`);
+ const d=picked('detail');
+ if(d.length===1)L.push(`Niveau de détail : ${d[0]}.`);
+ else if(d.length>1)L.push(`Niveau de détail : ${list(d)} ; adaptez selon la question (court pour une demande simple, détaillé pour un sujet complexe).`);
+ const t=picked('ton');if(t.length)L.push(`Ton : ${list(t.filter(x=>x!=="vouvoiement"))}${t.includes("vouvoiement")?(t.length>1?". Vouvoyez-moi":"Vouvoyez-moi"):""}.`.replace("Ton : Vouvoyez","Vouvoyez"));
+ const fo=picked('formats');if(fo.length)L.push(`Formats à privilégier : ${list(fo)}.`);
+ const so=picked('sources');if(so.length)L.push(`Sources : ${list(so)}.`);
+ const ev=picked('eviter');if(ev.length)L.push(`Évitez ${list(ev)}.`);
+ const a=order(picked('attente'),prio('attente'));if(a.length)L.push(`J'attends ${prio('attente')?"avant tout":"surtout"} de vous : ${list(a)}.`);
+ L.push("Je ne saisis aucune donnée qui permet de reconnaître un patient, un agent ou un collègue, ni d'information stratégique de mon établissement. Si j'en laisse passer une, signalez-le.");
+ L.push("Vous préparez, je décide.");
+ return L.join("\n");
+}
+f.addEventListener('submit',e=>{
+ e.preventDefault();
+ const txt=build();
+ document.getElementById('txt').value=txt;
+ const n=txt.length;
+ document.getElementById('meta').innerHTML=`${n} caractères. ${n>1800?'<span class="warn">Trop long pour certains outils. Collez-le dans votre assistant avec cette demande : « Résume ces instructions en 1 200 caractères au plus, sans perdre aucune préférence. » Puis collez le résumé dans vos paramètres.</span>':'<span class="ok">Taille adaptée. Si votre outil refuse un texte aussi long, demandez-lui : « Résume ces instructions en 1 200 caractères au plus, sans perdre aucune préférence. »</span>'} Vous pouvez modifier le texte avant de le copier.`;
+ const o=document.getElementById('out');o.style.display='block';o.scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('reset').addEventListener('click',()=>{f.reset();document.getElementById('out').style.display='none';upd()});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const ta=document.getElementById('txt');const msg=document.getElementById('msg');
+ try{await navigator.clipboard.writeText(ta.value);msg.innerHTML='<span class="ok">Texte copié.</span>'}
+ catch(err){ta.focus();ta.select();try{document.execCommand('copy');msg.innerHTML='<span class="ok">Texte copié.</span>'}catch(e2){msg.textContent='Sélectionnez le texte puis copiez-le (Ctrl+C ou Cmd+C).'}}
+});
+upd();
+}
+</script>
+</body>
+</html>
